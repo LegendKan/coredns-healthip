@@ -1,0 +1,47 @@
+# Example CoreDNS configuration with healthip plugin
+
+# Main DNS zone
+example.com:53 {
+    # Load zone from file
+    file /etc/coredns/db.example.com
+    
+    # Health check plugin configuration
+    healthip {
+        interval 10      # Check every 10 seconds
+        timeout 3        # 3 second timeout
+        method tcp       # Use TCP health check
+        port 80          # Check port 80
+        threshold 3      # Mark unhealthy after 3 failures
+    }
+    
+    # Logging
+    log
+    errors
+}
+
+# API subdomain with HTTP health check
+api.example.com:53 {
+    file /etc/coredns/db.api.example.com
+    
+    healthip {
+        interval 5
+        timeout 2
+        method http
+        port 8080
+        path /health
+        threshold 2
+    }
+    
+    log
+    errors
+}
+
+# Prometheus metrics endpoint
+.:9153 {
+    prometheus
+}
+
+# Health endpoint for CoreDNS itself
+.:8080 {
+    health
+}
